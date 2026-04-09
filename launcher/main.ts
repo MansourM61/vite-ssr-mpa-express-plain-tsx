@@ -39,6 +39,7 @@ const templateHtml = isProduction
               __dirname,
               path.join(
                   defConstants.clientBuildPath,
+                  defConfigs['rootDir'] as string,
                   defConstants.entryHtmlFile
               )
           ),
@@ -91,8 +92,16 @@ app.use('*all', async (req, res) => {
                 __root,
                 path.join('src', defConstants.entryServerScript + '.ts')
             )
+
+            const htmlFilePath = resolveToURL(
+                __root,
+                path.join(
+                    defConfigs['rootDir'] as string,
+                    defConstants.entryHtmlFile
+                )
+            )
             // Always read fresh template in development
-            template = await fs.readFile(defConstants.entryHtmlFile, 'utf-8')
+            template = await fs.readFile(htmlFilePath, 'utf-8')
             template = await vite.transformIndexHtml(url, template)
             render = (await vite.ssrLoadModule(entryServerPoint.pathname))[
                 'render'

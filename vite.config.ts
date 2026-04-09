@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import * as _ from 'lodash-es'
@@ -45,10 +45,22 @@ export default defineConfig(({ mode, command }): UserConfig => {
             //         new URL('./src/assets', import.meta.url)
             //     ),
             // }
+            alias: {
+                '/src': resolve(__dirname, 'src'), // 👈 map /src to actual folder (used my HTML pages in `routes` folder)
+                'proj-root': resolve(__dirname, '.'), // 👈 used by "style.css"
+                '@routes': resolve(__dirname, 'routes'),
+            },
         },
-        appType: 'spa', // all requests to all routes will be directed to "index.html".
+        appType: 'spa', // don't include Vite's default HTML handling middlewares
         build: {
-            outDir: 'dist',
+            outDir: resolve(import.meta.dirname, 'dist/client'), // build directory
+            emptyOutDir: false, // set to `false` to let Vite know the output directory is not inside `root` directory
+            rolldownOptions: {
+                input: {
+                    main: resolve(import.meta.dirname, 'routes/index.html'),
+                    // about: resolve(import.meta.dirname, 'routes/about.html'),
+                },
+            },
         },
         preview: {
             allowedHosts: true, // to allow all incoming request from all addresses

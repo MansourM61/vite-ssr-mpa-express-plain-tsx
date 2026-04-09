@@ -1,6 +1,6 @@
-# Vite+SSR+SPA+Express+Plain+TSX 
+# Vite+SSR+MPA+Express+Plain+TSX 
 
-Server-side-rendering single-page-application frontend vanilla TypeScript based on Vite with support of TSX and Express.js server
+Server-side-rendering multi-page-application frontend vanilla TypeScript based on Vite with support of TSX and Express.js server
 
 ## Scaffolding Steps
 
@@ -21,6 +21,7 @@ Server-side-rendering single-page-application frontend vanilla TypeScript based 
 15. Playwright support is added (commit: `Playwright support is added.`).
 16. Documentation based on TypeDoc is added (commit: `TypeDoc documentation is added.`).
 17. Readme documentation is updated with the instruction to extend the project (commit: `Readme document is updated.`).
+18. HTML page root directory is moved to a customised folder (commit: `HTML path is customised.`).
 
 ## Instruction
 

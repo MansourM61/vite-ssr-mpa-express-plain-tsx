@@ -1,4 +1,5 @@
 {
+    "rootDir": "routes",
     "publicDir": "public",
     "envPrefix": "VITE_",
     "webHost": "localhost",
