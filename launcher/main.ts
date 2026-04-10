@@ -33,19 +33,35 @@ const webPort = parseInt(
 const base = process.env['VITE_BASE'] || (defConfigs['webBase'] as string)
 
 // Cached production assets
-const templateHtml = isProduction
-    ? await fs.readFile(
-          resolveToURL(
-              __dirname,
-              path.join(
-                  defConstants.clientBuildPath,
-                  defConfigs['rootDir'] as string,
-                  defConstants.entryHtmlFile
-              )
-          ),
-          'utf-8'
-      )
-    : ''
+const templateHtml = {
+    'index.html': isProduction
+        ? await fs.readFile(
+              resolveToURL(
+                  __dirname,
+                  path.join(
+                      defConstants.clientBuildPath,
+                      defConfigs['rootDir'] as string,
+                      'index.html'
+                  )
+              ),
+              'utf-8'
+          )
+        : '',
+
+    'about.html': isProduction
+        ? await fs.readFile(
+              resolveToURL(
+                  __dirname,
+                  path.join(
+                      defConstants.clientBuildPath,
+                      defConfigs['rootDir'] as string,
+                      'about.html'
+                  )
+              ),
+              'utf-8'
+          )
+        : '',
+}
 
 // Create http server
 const app = express()
@@ -57,7 +73,6 @@ if (!isProduction) {
     vite = await createServer({
         server: { middlewareMode: true },
         appType: 'custom',
-        base,
     })
     app.use(vite.middlewares)
 } else {
@@ -85,6 +100,9 @@ app.use('*all', async (req, res) => {
     try {
         const url = req.originalUrl.replace(base, '')
 
+        const htmlFile =
+            url.toLowerCase().trim() === 'about' ? 'about.html' : 'index.html'
+
         let template: string
         let render: (x: string) => { head: string; html: string }
         if (!isProduction) {
@@ -95,10 +113,7 @@ app.use('*all', async (req, res) => {
 
             const htmlFilePath = resolveToURL(
                 __root,
-                path.join(
-                    defConfigs['rootDir'] as string,
-                    defConstants.entryHtmlFile
-                )
+                path.join(defConfigs['rootDir'] as string, htmlFile)
             )
             // Always read fresh template in development
             template = await fs.readFile(htmlFilePath, 'utf-8')
@@ -107,7 +122,7 @@ app.use('*all', async (req, res) => {
                 'render'
             ]
         } else {
-            template = templateHtml
+            template = templateHtml[htmlFile]
 
             const entryServerPoint = resolveToURL(
                 __dirname,

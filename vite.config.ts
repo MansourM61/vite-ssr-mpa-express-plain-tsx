@@ -8,6 +8,9 @@ import Inspect from 'vite-plugin-inspect'
 import defConfigs from './vite.default.json' with { type: 'json' }
 
 // https://vite.dev/config/
+// This configuration is used to build the client side.
+// It is also automatically used by the Vite middleware mode in the server side
+// while running in the development.
 export default defineConfig(({ mode, command }): UserConfig => {
     const projFolder = process.cwd()
     const rootDir = join(projFolder, '.')
@@ -51,14 +54,14 @@ export default defineConfig(({ mode, command }): UserConfig => {
                 '@routes': resolve(__dirname, 'routes'),
             },
         },
-        appType: 'spa', // don't include Vite's default HTML handling middlewares
+        appType: 'mpa', // don't include Vite's default HTML handling middlewares
         build: {
             outDir: resolve(import.meta.dirname, 'dist/client'), // build directory
             emptyOutDir: false, // set to `false` to let Vite know the output directory is not inside `root` directory
             rolldownOptions: {
                 input: {
                     main: resolve(import.meta.dirname, 'routes/index.html'),
-                    // about: resolve(import.meta.dirname, 'routes/about.html'),
+                    about: resolve(import.meta.dirname, 'routes/about.html'),
                 },
             },
         },
