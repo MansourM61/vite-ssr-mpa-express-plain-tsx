@@ -34,7 +34,7 @@ const base = process.env['VITE_BASE'] || (defConfigs['webBase'] as string)
 
 // Cached production assets
 const templateHtml = {
-    'index.html': isProduction
+    index: isProduction
         ? await fs.readFile(
               resolveToURL(
                   __dirname,
@@ -48,7 +48,7 @@ const templateHtml = {
           )
         : '',
 
-    'about.html': isProduction
+    about: isProduction
         ? await fs.readFile(
               resolveToURL(
                   __dirname,
@@ -100,20 +100,22 @@ app.use('*all', async (req, res) => {
     try {
         const url = req.originalUrl.replace(base, '')
 
-        const htmlFile =
-            url.toLowerCase().trim() === 'about' ? 'about.html' : 'index.html'
+        const fileTag = url.toLowerCase().trim() === 'about' ? 'about' : 'index'
 
         let template: string
         let render: (x: string) => { head: string; html: string }
         if (!isProduction) {
             const entryServerPoint = resolveToURL(
                 __root,
-                path.join('src', defConstants.entryServerScript + '.ts')
+                path.join(
+                    'src',
+                    defConstants.entryServerScript + '-' + fileTag + '.ts'
+                )
             )
 
             const htmlFilePath = resolveToURL(
                 __root,
-                path.join(defConfigs['rootDir'] as string, htmlFile)
+                path.join(defConfigs['rootDir'] as string, fileTag + '.html')
             )
             // Always read fresh template in development
             template = await fs.readFile(htmlFilePath, 'utf-8')
@@ -122,13 +124,13 @@ app.use('*all', async (req, res) => {
                 'render'
             ]
         } else {
-            template = templateHtml[htmlFile]
+            template = templateHtml[fileTag]
 
             const entryServerPoint = resolveToURL(
                 __dirname,
                 path.join(
                     defConstants.serverBuildPath,
-                    defConstants.entryServerScript + '.js'
+                    defConstants.entryServerScript + '-' + fileTag + '.js'
                 )
             )
 

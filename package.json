@@ -8,7 +8,7 @@
         "dev": "bun run --hot ./launcher/main.ts",
         "build": "bun run clean && bun run build:client-entry && bun run build:server-entry && bun run build:server-app",
         "build:client-entry": "vite build",
-        "build:server-entry": "vite build --ssr src/entry-server.ts --outDir dist/server",
+        "build:server-entry": "vite build --ssr",
         "build:server-app": "tsc -p ./tsconfig.app.json",
         "preview": "cross-env NODE_ENV=production bun ./dist/main.js",
         "test": "vitest",

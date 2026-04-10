@@ -11,7 +11,7 @@ import defConfigs from './vite.default.json' with { type: 'json' }
 // This configuration is used to build the client side.
 // It is also automatically used by the Vite middleware mode in the server side
 // while running in the development.
-export default defineConfig(({ mode, command }): UserConfig => {
+export default defineConfig(({ mode, command, isSsrBuild }): UserConfig => {
     const projFolder = process.cwd()
     const rootDir = join(projFolder, '.')
     const publicDir = join(projFolder, defConfigs.publicDir)
@@ -55,16 +55,6 @@ export default defineConfig(({ mode, command }): UserConfig => {
             },
         },
         appType: 'mpa', // don't include Vite's default HTML handling middlewares
-        build: {
-            outDir: resolve(import.meta.dirname, 'dist/client'), // build directory
-            emptyOutDir: false, // set to `false` to let Vite know the output directory is not inside `root` directory
-            rolldownOptions: {
-                input: {
-                    main: resolve(import.meta.dirname, 'routes/index.html'),
-                    about: resolve(import.meta.dirname, 'routes/about.html'),
-                },
-            },
-        },
         preview: {
             allowedHosts: true, // to allow all incoming request from all addresses
         },
@@ -98,25 +88,65 @@ export default defineConfig(({ mode, command }): UserConfig => {
         },
     } satisfies UserConfig
 
-    // environment-specific configuration
-    let envConfig: UserConfig
-    if (command === 'serve') {
-        // dev specific config
-        envConfig = {
-            server: {
-                cors: true, // enable CORS for all incoming IP addresses
-            },
-        } satisfies UserConfig
-    } else {
-        // command === 'build'
-        envConfig = {
-            server: {
-                cors: {
-                    origin: /^https?:\/\/(?:10\.10\.100\.\d{1,3}|localhost|127\.0\.0\.1|\[::1\])(?::\d+)?/, // To be replaced with patterns of all IP addresses/domains that need CORS
-                },
-            },
-        } satisfies UserConfig
-    }
+    const buildConfig: UserConfig = isSsrBuild
+        ? {
+              // Server-side build
+              build: {
+                  outDir: resolve(import.meta.dirname, 'dist/server'), // build directory
+                  emptyOutDir: false, // set to `false` to let Vite know the output directory is not inside `root` directory
+                  ssr: true,
+                  rolldownOptions: {
+                      input: {
+                          'entry-server-index': resolve(
+                              import.meta.dirname,
+                              'src/entry-server-index.ts'
+                          ),
+                          'entry-server-about': resolve(
+                              import.meta.dirname,
+                              'src/entry-server-about.ts'
+                          ),
+                      },
+                  },
+              },
+          }
+        : {
+              // Client-side build
+              build: {
+                  outDir: resolve(import.meta.dirname, 'dist/client'), // build directory
+                  emptyOutDir: false, // set to `false` to let Vite know the output directory is not inside `root` directory
+                  manifest: true,
+                  rolldownOptions: {
+                      input: {
+                          main: resolve(
+                              import.meta.dirname,
+                              'routes/index.html'
+                          ),
+                          about: resolve(
+                              import.meta.dirname,
+                              'routes/about.html'
+                          ),
+                      },
+                  },
+              },
+          }
 
-    return _.merge(sharedConfig, envConfig)
+    // environment-specific configuration
+    const envConfig: UserConfig =
+        command === 'serve'
+            ? {
+                  // dev specific config
+                  server: {
+                      cors: true, // enable CORS for all incoming IP addresses
+                  },
+              }
+            : {
+                  // command === 'build'
+                  server: {
+                      cors: {
+                          origin: /^https?:\/\/(?:10\.10\.100\.\d{1,3}|localhost|127\.0\.0\.1|\[::1\])(?::\d+)?/, // To be replaced with patterns of all IP addresses/domains that need CORS
+                      },
+                  },
+              }
+
+    return _.merge(sharedConfig, envConfig, buildConfig)
 })

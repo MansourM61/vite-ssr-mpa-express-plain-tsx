@@ -22,6 +22,8 @@ Server-side-rendering multi-page-application frontend vanilla TypeScript based o
 16. Documentation based on TypeDoc is added (commit: `TypeDoc documentation is added.`).
 17. Readme documentation is updated with the instruction to extend the project (commit: `Readme document is updated.`).
 18. HTML page root directory is moved to a customised folder (commit: `HTML path is customised.`).
+19. Another page with dedicated route is added (commit: `Multiple page added.`).
+20. Build configuration is added to the `vite.config.ts` file (commit: `Build configuration is added.`).
 
 ## Instruction
 
