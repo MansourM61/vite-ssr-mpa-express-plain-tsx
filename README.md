@@ -30,3 +30,5 @@ Server-side-rendering multi-page-application frontend vanilla TypeScript based o
 1. The library files for the server (launcher) are placed in `launcher/lib`, and can be imported using relative-path imports.
 2. All the server routes are defined in the `launcher/main.ts` file.
 3. The web (Vite server) codes are all placed in `src` folder with all components placed in `src/components` and library files in `src/lib`.
+4. The pages associated to the routes are located in `routes` folder.
+5. The scripts at server side and client side corresponding to each page are in `src` folder as `entry-server-*.ts` and `entry-client-*.ts` files, respectively.
