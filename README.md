@@ -1,6 +1,6 @@
-# Vite+SSR+MPA+Express+Plain+TSX 
+# Middleware-Vite+SSR+MPA+Express+Plain+TSX 
 
-Server-side-rendering multi-page-application frontend vanilla TypeScript based on Vite with support of TSX and Express.js server
+Server-side-rendering multi-page-application frontend vanilla TypeScript based on Vite (as middleware) with support of TSX and Express.js server
 
 ## Scaffolding Steps
 
